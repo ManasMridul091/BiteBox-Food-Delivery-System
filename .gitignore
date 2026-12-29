@@ -1,0 +1,28 @@
+
+# Python cache and virtual environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.json
+!package.json
+
+# Google Cloud credentials
+service-account*.json
+*-credentials.json
+application_default_credentials.json
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

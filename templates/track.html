@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track your order — BiteBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .track-page{min-height:75vh;padding-top:55px;padding-bottom:70px}.track-page-head{text-align:center;max-width:650px;margin:0 auto 28px}.track-page-head .eyebrow{margin-bottom:12px}.track-page-head h1{font:800 clamp(32px,5vw,48px)/1.15 'Plus Jakarta Sans',sans-serif;letter-spacing:-1.7px;margin:0}.track-page-head h1 span{color:var(--orange)}.track-page-head p{color:var(--muted);font-size:13px}.track-search-card{max-width:600px;margin:0 auto;background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:22px}.track-search-card form{display:flex;gap:10px}.track-search-card input{flex:1;min-width:0;padding:13px;border:1px solid var(--line);border-radius:10px;outline-color:var(--orange)}.track-search-card button{border:0;background:var(--orange);color:white;border-radius:10px;padding:0 18px;font-weight:800;font-size:12px}.track-result{max-width:700px;margin:24px auto 0}.tracking-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:var(--shadow)}.tracking-top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:18px}.tracking-top h2{margin:0;font:800 20px 'Plus Jakarta Sans',sans-serif}.tracking-top p{font-size:11px;color:var(--muted);margin:5px 0 0}.status-pill{padding:7px 10px;border-radius:99px;background:#fff0e5;color:#bf4d27;font-size:9px;font-weight:800;letter-spacing:.5px}.tracking-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.tracking-fact{background:#fff9f4;padding:13px;border-radius:11px}.tracking-fact small{display:block;color:var(--muted);font-size:10px}.tracking-fact strong{display:block;margin-top:5px;font:800 15px 'Plus Jakarta Sans',sans-serif}.timeline{margin:25px 0 5px}.timeline h3{font:800 14px 'Plus Jakarta Sans',sans-serif}.timeline-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.timeline-step{text-align:center;position:relative;color:#aaa39b}.timeline-step:before{content:"";display:block;width:20px;height:20px;border-radius:50%;border:2px solid #e4d9ce;background:#fff;margin:0 auto 9px;position:relative;z-index:2}.timeline-step:not(:last-child):after{content:"";position:absolute;top:9px;left:calc(50% + 10px);width:calc(100% - 15px);height:2px;background:#e4d9ce}.timeline-step.done{color:var(--green)}.timeline-step.done:before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 4px white}.timeline-step.done:not(:last-child):after{background:#9ec9aa}.timeline-step span{display:block;font-size:9px;font-weight:700;line-height:1.4}.track-error{background:#fff0ef;border:1px solid #f3ceca;color:#9e342b;border-radius:12px;padding:14px;font-size:12px}@media(max-width:600px){.track-page{padding-top:35px}.track-search-card{padding:15px}.track-search-card form{flex-direction:column}.track-search-card button{padding:13px}.tracking-card{padding:17px}.tracking-facts{grid-template-columns:1fr}.timeline-step span{font-size:8px}}
+  </style>
+</head>
+<body>
+  <div class="announcement"><span>✦</span> Good food, good mood. Fresh favourites, delivered. <span class="announcement-right">Made for your cravings <span>✦</span></span></div>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">b</span><span>Bite<span class="brand-accent">Box</span><small>GOOD FOOD, RIGHT HERE</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="/#home">Home</a><a href="/#menu">Explore menu</a><a class="active" href="/#track">Track order</a></nav>
+    <div class="header-actions"><a class="track-link" href="/">← Back to menu</a><a class="cart-pill" href="/#cart">🛍 <span>Order food</span></a></div>
+  </header>
+  <main class="section-wrap track-page">
+    <div class="track-page-head"><p class="eyebrow">YOUR CRAVINGS, IN MOTION</p><h1>Good things are <span>on the way.</span></h1><p>Enter your order ID and we’ll show you its latest status.</p></div>
+    <div class="track-search-card"><form id="trackSearchForm"><input id="orderId" placeholder="e.g. ORD-1234ABCD" aria-label="Order ID" required><button type="submit">Find my order →</button></form></div>
+    <div id="orderResult" class="track-result" aria-live="polite"></div>
+  </main>
+  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">b</span><span>Bite<span class="brand-accent">Box</span><small>GOOD FOOD, RIGHT HERE</small></span></a><p>Made with a little love and a lot of flavour. © <span id="year"></span> BiteBox.</p><a href="/admin" class="admin-link">Admin portal ↗</a></footer>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const steps = ["PLACED", "CONFIRMED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+    const labels = ["Order placed", "Confirmed", "Preparing", "Out for delivery", "Delivered"];
+    const money = n => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(n)||0);
+    $("year").textContent = new Date().getFullYear();
+    const params = new URLSearchParams(location.search);
+    if (params.get("order")) { $("orderId").value = params.get("order"); loadOrder(params.get("order")); }
+    $("trackSearchForm").addEventListener("submit", e => { e.preventDefault(); const id=$("orderId").value.trim(); if(id) loadOrder(id); });
+    async function loadOrder(id) {
+      const result = $("orderResult");
+      result.innerHTML = '<div class="tracking-card"><p>Looking up your order…</p></div>';
+      try {
+        const response = await fetch(`/api/orders/${encodeURIComponent(id)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "We couldn’t find that order.");
+        const status = String(data.status || "PLACED").toUpperCase();
+        const currentIndex = steps.indexOf(status);
+        const cancelled = status === "CANCELLED";
+        const card = document.createElement("section"); card.className = "tracking-card";
+        const top = document.createElement("div"); top.className = "tracking-top";
+        const titleWrap = document.createElement("div");
+        const title = document.createElement("h2"); title.textContent = "Order " + data.order_id;
+        const date = document.createElement("p"); date.textContent = data.order_time ? "Placed " + new Date(data.order_time).toLocaleString() : "Thanks for ordering with BiteBox";
+        titleWrap.append(title,date);
+        const pill = document.createElement("span"); pill.className = "status-pill"; pill.textContent = status.replaceAll("_"," ");
+        top.append(titleWrap,pill); card.append(top);
+        const facts = document.createElement("div"); facts.className = "tracking-facts";
+        [[ "Order total", money(data.total_amount) ],["Estimated delivery", cancelled ? "Cancelled" : `${data.estimated_delivery_minutes || "—"} min`],["Items", (data.food_items || []).reduce((sum,item)=>sum+(Number(item.quantity)||0),0) + " item(s)"]].forEach(([label,value]) => {
+          const fact=document.createElement("div"); fact.className="tracking-fact"; const small=document.createElement("small"); small.textContent=label; const strong=document.createElement("strong"); strong.textContent=value; fact.append(small,strong); facts.append(fact);
+        });
+        card.append(facts);
+        if (cancelled) { const note=document.createElement("div"); note.className="track-error"; note.textContent="This order has been cancelled. Please return to the menu to place another order."; card.append(note); }
+        else {
+          const timeline=document.createElement("div"); timeline.className="timeline";
+          const heading=document.createElement("h3"); heading.textContent="Your order journey"; timeline.append(heading);
+          const row=document.createElement("div"); row.className="timeline-steps";
+          steps.forEach((step,index)=>{const el=document.createElement("div");el.className="timeline-step"+(currentIndex>=index?" done":"");const label=document.createElement("span");label.textContent=labels[index];el.append(label);row.append(el);});
+          timeline.append(row); card.append(timeline);
+        }
+        result.replaceChildren(card);
+      } catch (err) { const box=document.createElement("div"); box.className="track-error"; box.textContent=err.message; result.replaceChildren(box); }
+    }
+  })();
+  </script>
+</body>
+</html>

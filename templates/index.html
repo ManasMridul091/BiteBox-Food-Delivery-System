@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f4">
+  <meta name="description" content="Explore seven restaurants and discover delicious food at BiteBox.">
+  <title>BiteBox — A little joy in every bite</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="announcement">
+    <span>✦</span> Good food, good mood. Seven kitchens, endless cravings.
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="BiteBox home">
+      <span class="brand-mark">b</span>
+      <span class="brand-name">Bite<span>Box</span><small>GOOD FOOD, RIGHT HERE</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="#home">Home</a>
+      <a href="#restaurants">Restaurants</a>
+      <a href="#menu">Explore menu</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="track-link" href="#track">Track order ↗</a>
+      <button class="cart-pill" id="cartJump" type="button" aria-label="Go to cart">
+        🛍 <span>My cart</span><b id="cartCount">0</b>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEIGHBOURHOOD FOOD CLUB</p>
+        <h1>Good food.<br><span>Lovely moods.</span></h1>
+        <p class="hero-description">
+          From a comforting bowl of biryani to a cheesy pizza or a little something sweet,
+          discover your next favourite meal in one happy place.
+        </p>
+
+        <form class="hero-search" id="heroSearchForm">
+          <span class="search-icon">⌕</span>
+          <input id="menuSearch" type="search" placeholder="Search dishes or restaurants..." aria-label="Search dishes or restaurants">
+          <button id="searchButton" type="submit">Find food <span>→</span></button>
+        </form>
+
+        <div class="hero-meta">
+          <span class="avatar-stack"><i>🍕</i><i>🍔</i><i>🍜</i><i>🍰</i></span>
+          <span><strong>Seven kitchens to explore</strong><small>Find a flavour for every mood</small></span>
+          <span class="hero-rating">✦ 70+ <small>menu favourites</small></span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Food inspiration">
+        <div class="hero-image"></div>
+        <div class="floating-note note-top">
+          <span class="note-icon">🍽️</span>
+          <span><strong>Something delicious</strong><small>Just a few clicks away</small></span>
+        </div>
+        <div class="floating-note note-bottom">
+          <span class="delivery-icon">🛵</span>
+          <span><strong>Order with ease</strong><small>Follow your order online</small></span>
+        </div>
+        <div class="hero-sticker">MADE<br>WITH ♥</div>
+      </div>
+    </section>
+
+    <section class="restaurant-section section-wrap" id="restaurants">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">A TABLE FULL OF CHOICES</p>
+          <h2>Meet your <em>foodie spots.</em></h2>
+          <p class="section-subtitle">Seven kitchens. Different cravings. One happy place.</p>
+        </div>
+      </div>
+
+      <div class="restaurant-grid" id="restaurantGrid">
+        {% for restaurant in restaurants %}
+        <button class="restaurant-card{% if loop.first %} restaurant-card-featured{% endif %}"
+                type="button"
+                data-restaurant-filter="{{ restaurant.id }}">
+          <span class="restaurant-emoji">{{ restaurant.emoji }}</span>
+          <span class="restaurant-card-copy">
+            <strong>{{ restaurant.name }}</strong>
+            <small>{{ restaurant.category }}</small>
+          </span>
+          <span class="restaurant-arrow">↗</span>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="category-section section-wrap" aria-label="Restaurant filters">
+      <div class="section-heading compact-heading">
+        <div>
+          <p class="eyebrow">PICK YOUR KIND OF HAPPY</p>
+          <h2>What sounds good?</h2>
+        </div>
+        <button class="text-button" id="resetSearch" type="button">Clear filters ↺</button>
+      </div>
+
+      <div class="category-list" id="categoryList">
+        <button class="category-chip selected" data-restaurant-filter="all" type="button">✨ All restaurants</button>
+        {% for restaurant in restaurants %}
+        <button class="category-chip" data-restaurant-filter="{{ restaurant.id }}" type="button">
+          <span>{{ restaurant.emoji }}</span>{{ restaurant.name }}
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="menu-section section-wrap" id="menu">
+      <div class="section-heading menu-section-heading">
+        <div>
+          <p class="eyebrow">FRESH FROM OUR KITCHENS</p>
+          <h2 id="menuHeading">A little bit of <em>everything.</em></h2>
+          <p class="section-subtitle" id="menuSubheading">Explore all the flavours waiting for you.</p>
+        </div>
+
+        <div class="menu-tools">
+          <label class="sort-label" for="sortMenu">Sort by</label>
+          <select id="sortMenu">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="menu-status">
+        <span id="menuResultCount">70 dishes to discover</span>
+        <span class="menu-status-dot"></span>
+        <span>Made for your cravings</span>
+      </div>
+
+      <div class="menu-grid" id="menuGrid">
+        {% for item in menu %}
+        <article class="food-card"
+                 data-id="{{ item.id }}"
+                 data-name="{{ item.name|lower }}"
+                 data-price="{{ item.price }}"
+                 data-category="{{ item.category|lower }}"
+                 data-restaurant="{{ item.restaurant_id }}"
+                 data-restaurant-name="{{ item.restaurant_name|lower }}"
+                 data-vegetarian="{{ 'true' if item.vegetarian else 'false' }}">
+
+          <div class="food-photo">
+            <img class="food-image"
+                 data-food-id="{{ item.id }}"
+                 data-food-name="{{ item.name }}"
+                 alt="{{ item.name }}"
+                 loading="lazy">
+            <span class="food-badge">{{ 'VEG' if item.vegetarian else 'NON-VEG' }}</span>
+            <span class="photo-credit-label" aria-hidden="true">BiteBox selection</span>
+          </div>
+
+          <div class="food-info">
+            <p class="food-restaurant">{{ item.restaurant_name }}</p>
+
+            <div class="food-title-row">
+              <h3>{{ item.name }}</h3>
+              <span class="food-rating">✦ 4.8</span>
+            </div>
+
+            <p class="food-description">{{ item.description }}</p>
+
+            <div class="food-bottom">
+              <strong class="food-price">₹{{ item.price }}</strong>
+
+              <div class="card-cart-control" data-card-cart="{{ item.id }}">
+                <button class="add-button" type="button" data-add="{{ item.id }}">
+                  <span>Add</span><span aria-hidden="true">+</span>
+                </button>
+
+                <div class="card-quantity hidden" data-card-quantity="{{ item.id }}">
+                  <button type="button" data-quantity-change="-1" data-quantity-id="{{ item.id }}" aria-label="Remove one {{ item.name }}">−</button>
+                  <span data-quantity-value="{{ item.id }}">0</span>
+                  <button type="button" data-quantity-change="1" data-quantity-id="{{ item.id }}" aria-label="Add one {{ item.name }}">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="no-results hidden" id="noResults">
+        <span>🥹</span>
+        <h3>No bites found</h3>
+        <p>Try another search or explore a different restaurant.</p>
+        <button class="secondary-button" id="showAllButton" type="button">Show all dishes</button>
+      </div>
+    </section>
+
+    <section class="checkout-section section-wrap" id="cart">
+      <div class="checkout-intro">
+        <p class="eyebrow">YOUR LITTLE FEAST</p>
+        <h2>Good choices.<br><em>Great meal.</em></h2>
+        <p>Your favourites stay right here while you browse. Add a few bites and make it a meal.</p>
+        <div class="checkout-art">🥡</div>
+        <button class="text-button continue-shopping" id="continueShopping" type="button">← Keep exploring the menu</button>
+      </div>
+
+      <div class="cart-panel">
+        <div class="cart-panel-heading">
+          <div><h3>Your cart</h3><p id="cartSummary">Nothing in your bag just yet.</p></div>
+          <span class="cart-bag">🛍️</span>
+        </div>
+
+        <div id="cartItems" class="cart-items">
+          <div class="cart-empty">
+            <span>🍽️</span>
+            <strong>Your cart is taking a little nap.</strong>
+            <small>Add something delicious from the menu above.</small>
+          </div>
+        </div>
+
+        <form id="checkoutForm" class="checkout-form">
+          <label for="customerName">Your name</label>
+          <input type="text" id="customerName" name="customer_name" placeholder="What should we call you?" maxlength="80" required>
+
+          <div class="cart-total-row"><span>Subtotal</span><strong id="subtotal">₹0</strong></div>
+          <div class="cart-total-row"><span>Delivery fee</span><strong id="deliveryFee">₹0</strong></div>
+          <div class="cart-total-row grand-total"><span>Total</span><strong id="grandTotal">₹0</strong></div>
+
+          <p class="form-note">Delivery fee is an estimate for this project demo.</p>
+          <button class="checkout-button" id="placeOrderButton" type="submit" disabled>Place my order <span>→</span></button>
+          <div id="result" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="how-section section-wrap" id="how-it-works">
+      <div class="section-heading">
+        <div><p class="eyebrow">EASY AS ONE, TWO, EAT</p><h2>Good food, <em>no drama.</em></h2></div>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><span class="step-emoji">🔎</span><h3>Find your favourite</h3><p>Explore seven restaurants and find the dishes you're craving.</p></article>
+        <article class="step-card"><span class="step-number">02</span><span class="step-emoji">🛍️</span><h3>Make it a meal</h3><p>Add dishes from the menu, adjust quantities and review your cart.</p></article>
+        <article class="step-card"><span class="step-number">03</span><span class="step-emoji">💛</span><h3>Enjoy the good stuff</h3><p>Place your order and follow its progress using your order ID.</p></article>
+      </div>
+    </section>
+
+    <section class="track-banner section-wrap" id="track">
+      <div>
+        <p class="eyebrow">THE WAIT IS THE HARDEST PART</p>
+        <h2>Where's my food? 👀</h2>
+        <p>Got an order ID? See how your meal is coming along.</p>
+      </div>
+      <form id="trackForm" class="track-form">
+        <input id="trackOrderId" placeholder="Enter your order ID" aria-label="Order ID" required>
+        <button type="submit">Track order <span>→</span></button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark">b</span>
+      <span class="brand-name">Bite<span>Box</span><small>GOOD FOOD, RIGHT HERE</small></span>
+    </a>
+    <p>Made with a little love and a lot of flavour. © <span id="year"></span> BiteBox.</p>
+    <a href="/admin" class="admin-link">Admin portal ↗</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script id="menuData" type="application/json">{{ menu|tojson }}</script>
+  <script id="restaurantData" type="application/json">{{ restaurants|tojson }}</script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
